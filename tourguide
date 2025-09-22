@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TourGuidePro — Centralized Travel Planner</title>
+  <meta name="description" content="TourGuidePro - Manage cab bookings, hotel reservations, and tours in one place." />
+  <style>
+    /* Basic reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#f7fbff,#eef6ff);color:#0b2545}
+
+    /* Layout */
+    .container{max-width:1200px;margin:28px auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#2b9fff,#8b5cf6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px}
+    h1{font-size:20px}
+    nav a{margin-left:12px;color:#0b2545;text-decoration:none;font-weight:600}
+
+    /* Hero */
+    .hero{display:gdri;grid-template-columns:1fr 420px;gap:22px;margin-top:18px}
+    .hero-card{padding:20px;border-radius:14px;background:white;box-shadow:0 6px 20px rgba(16,24,40,0.06)}
+    .hero-card h2{font-size:22px;margin-bottom:8px}
+    .tagline{color:#20508a;margin-bottom:14px}
+
+    /* Quick search */
+    .search{display:flex;gap:8px;flex-wrap:wrap}
+    .field{flex:1;min-width:110px}
+    input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #dbe7ff;background:#fbfdff}
+    button.primary{background:linear-gradient(90deg,#2b9fff,#8b5cf6);color:white;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+
+    /* Widgets */
+    .widgets{display:flex;flex-direction:column;gap:14px}
+    .mini{display:flex;gap:10px;align-items:center}
+    .mini .icon{width:56px;height:56px;border-radius:10px;background:#eef6ff;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* Services grid */
+    .services{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+    .service{padding:16px;background:white;border-radius:12px;box-shadow:0 6px 20px rgba(16,24,40,0.05)}
+    .service h3{margin-bottom:8px}
+    .options{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:6px 10px;border-radius:999px;border:1px solid #008167;font-weight:600;font-size:13px}
+
+    /* Itinerary */
+    .itinerary{margin-top:18px;padding:16px;background:white;border-radius:12px}
+    .itinerary ul{list-style:none}
+    .it-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #edf4ff}
+
+    /* Footer */
+    footer{margin-top:26px;text-align:center;color:#5b6b83}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">TG</div>
+        <div>
+          <h1>TourGuidePro</h1>
+          <div style="font-size:12px;color:#3e1f61">Centralized travel planning • Smart bookings • Personalized tours</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#itinerary">Itinerary</a>
+        <a href="#help">Help</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="hero-card">
+        <h2>Plan your next trip — fast</h2>
+        <p class="tagline">Search cabs, reserve hotels, and build day-by-day itineraries. Real-time info (weather, places, restaurants) via APIs.</p>
+
+        <div class="search" role="search">
+          <div class="field">
+            <label for="from">From</label>
+            <input id="from" placeholder="City or landmark" />
+          </div>
+          <div class="field">
+            <label for="to">To</label>
+            <input id="to" placeholder="Destination city" />
+          </div>
+          <div style="width:150px">
+            <label for="date">Date</label>
+            <input id="date" type="date" />
+          </div>
+          <div style="width:120px">
+            <label for="type">Service</label>
+            <select id="type">
+              <option value="cab">Cab</option>
+              <option value="hotel">Hotel</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+          <div style="min-width:130px;display:flex;align-items:flex-end">
+            <button class="primary" id="searchBtn">Search</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;color:#3a557a;font-size:14px">Tip: Use the booking cards below to select flexible options (hourly, daily, km-based).</div>
+      </section>
+
+      <aside class="hero-card widgets">
+        <div class="mini">
+          <div class="icon">W</div>
+          <div>
+            <div style="font-weight:700">Weather (sample)</div>
+            <div id="weather">— Enter a city and search —</div>
+          </div>
+        </div>
+
+        <div class="mini">
+          <div class="icon">★</div>
+          <div>
+            <div style="font-weight:700">Nearby attractions</div>
+            <div id="places">Search to preview attractions & restaurants</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:space-between">
+          <button id="saveTrip">Save trip</button>
+          <button id="clearItinerary">Clear itinerary</button>
+        </div>
+      </aside>
+    </main>
+
+    <section id="services" class="services">
+      <div class="service">
+        <h3>Cab Booking</h3>
+        <p>Choose pricing model</p>
+        <div class="options" id="cabOptions">
+          <div class="chip" data-model="hourly">Hourly</div>
+          <div class="chip" data-model="daily">Daily</div>
+          <div class="chip" data-model="km">Per km</div>
+          <div class="chip" data-model="budget">Budget</div>
+          <div class="chip" data-model="premium">Premium</div>
+        </div>
+        <div style="margin-top:10px">
+          <label>Estimated price: <strong id="cabPrice">—</strong></label>
+        </div>
+        <div style="margin-top:10px">
+          <button class="primary" onclick="addToItinerary('cab')">Add cab to itinerary</button>
+        </div>
+      </div>
+
+      <div class="service">
+        <h3>Hotel Reservation</h3>
+        <p>Filter by rating, budget, nights</p>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+          <input id="nights" type="number" min="1" value="1" style="width:80px;padding:8px;border-radius:8px;border:1px solid #e6eefc" />
+          <select id="rating">
+            <option value="any">Any rating</option>
+            <option value="3">3★+</option>
+            <option value="4">4★+</option>
+            <option value="5">5★</option>
+          </select>
+        </div>
+        <div style="margin-top:10px">Estimated price: <strong id="hotelPrice">—</strong></div>
+        <div style="margin-top:10px">
+          <button class="primary" onclick="addToItinerary('hotel')">Add hotel to itinerary</button>
+        </div>
+      </div>
+
+      <div class="service">
+        <h3>Personalized Tour Builder</h3>
+        <p>Create a simple day-by-day plan</p>
+        <div style="margin-top:8px">
+          <label>Days: <input id="days" type="number" min="1" value="3" style="width:80px;padding:8px;border-radius:8px;border:1px solid #e6eefc"/></label>
+        </div>
+        <div style="margin-top:8px">
+          <button class="primary" onclick="generateTour()">Generate itinerary</button>
+        </div>
+      </div>
+
+      <div class="service">
+        <h3>Smart Suggestions</h3>
+        <p>Budget & rating aware</p>
+        <div style="margin-top:8px">Try different search queries to see how the suggestion engine adapts (demo only).</div>
+      </div>
+    </section>
+
+    <section id="itinerary" class="itinerary">
+      <h3>Your Itinerary</h3>
+      <ul id="itList"></ul>
+    </section>
+
+    <footer>
+      <div>Made with ❤️ • TourGuidePro prototype</div>
+      <div style="font-size:13px;margin-top:6px">Note: This is a frontend mock. Replace placeholder API calls with real third-party services (OpenWeatherMap, Google Places, Booking APIs).</div>
+    </footer>
+  </div>
+
+  <script>
+    // Lightweight front-end logic for TourGuidePro demo
+    const searchBtn = document.getElementById('searchBtn');
+    const fromInput = document.getElementById('from');
+    const toInput = document.getElementById('to');
+    const dateInput = document.getElementById('date');
+    const typeSelect = document.getElementById('type');
+    const weatherDiv = document.getElementById('weather');
+    const placesDiv = document.getElementById('places');
+    const cabPrice = document.getElementById('cabPrice');
+    const hotelPrice = document.getElementById('hotelPrice');
+    const nightsInput = document.getElementById('nights');
+    const daysInput = document.getElementById('days');
+    const itList = document.getElementById('itList');
+
+    // Simple state
+    const itinerary = JSON.parse(localStorage.getItem('tg_itinerary')||'[]');
+    let selectedCabModel = 'hourly';
+
+    // Restore saved itinerary
+    function renderItinerary(){
+      itList.innerHTML = '';
+      if(itinerary.length===0){
+        itList.innerHTML = '<li style="padding:12px;color:#6b7b90">No items yet — add a cab or hotel</li>';
+        return;
+      }
+      itinerary.forEach((i,idx)=>{
+        const li = document.createElement('li');
+        li.className='it-row';
+        li.innerHTML = `<div><strong>${i.type.toUpperCase()}</strong> — ${i.summary}</div>
+                       <div><button onclick="removeItem(${idx})">Remove</button></div>`;
+        itList.appendChild(li);
+      });
+    }
+
+    function saveState(){
+      localStorage.setItem('tg_itinerary',JSON.stringify(itinerary));
+      renderItinerary();
+    }
+
+    function removeItem(idx){
+      itinerary.splice(idx,1);
+      saveState();
+    }
+
+    window.removeItem = removeItem; // expose for inline onclick
+
+    // Cab option selector
+    document.querySelectorAll('#cabOptions .chip').forEach(chip=>{
+      chip.addEventListener('click',e=>{
+        document.querySelectorAll('#cabOptions .chip').forEach(c=>c.style.background='');
+        chip.style.background='#eef6ff';
+        selectedCabModel = chip.dataset.model;
+        estimateCabPrice();
+      })
+    });
+
+    function estimateCabPrice(){
+      // Demo estimation logic (replace with real pricing / APIs)
+      const base = {hourly:200,daily:1800,km:15,budget:120,premium:450}[selectedCabModel]||200;
+      const days = Math.max(1, parseInt(daysInput.value||1));
+      const est = selectedCabModel==='daily' ? base*days : base;
+      cabPrice.textContent = '₹' + est;
+    }
+
+    function estimateHotelPrice(){
+      const nights = Math.max(1, parseInt(nightsInput.value||1));
+      const rating = document.getElementById('rating').value;
+      let perNight = 1200;
+      if(rating==='4') perNight = 2500; else if(rating==='5') perNight = 5200; else if(rating==='3') perNight = 900;
+      hotelPrice.textContent = '₹' + (perNight * nights);
+    }
+
+    // Mock fetch for weather & places (replace with real API calls)
+    async function fetchMockData(city){
+      // Create simple fake results to demo UI
+      await new Promise(r=>setTimeout(r,600));
+      return {
+        weather: `${Math.floor(20+Math.random()*12)}°C • ${['Sunny','Cloudy','Rainy'][Math.floor(Math.random()*3)]}`,
+        places: ['Museum of Local History','Central Park','Famous Temple'].map((t,i)=>`${t} — ${(i+1)*0.3} km away`)
+      }
+    }
+
+    searchBtn.addEventListener('click',async ()=>{
+      const city = toInput.value || fromInput.value;
+      if(!city){
+        alert('Enter a city or destination to search.');
+        return;
+      }
+      weatherDiv.textContent = 'Loading...';
+      placesDiv.textContent = 'Loading...';
+      // In production: call OpenWeatherMap / Google Places with API key
+      try{
+        const data = await fetchMockData(city);
+        weatherDiv.textContent = data.weather;
+        placesDiv.innerHTML = data.places.map(p=>`<div style="font-size:13px">${p}</div>`).join('');
+        // also update price estimates
+        estimateCabPrice();
+        estimateHotelPrice();
+      }catch(e){
+        weatherDiv.textContent = 'Unable to load weather';
+        placesDiv.textContent = 'Unable to load places';
+      }
+    });
+
+    // Add to itinerary
+    function addToItinerary(type){
+      if(type==='cab'){
+        itinerary.push({type:'cab',summary:`Model: ${selectedCabModel}, For: ${dateInput.value||'flex'}, Est: ${cabPrice.textContent||'—'}`});
+      }else if(type==='hotel'){
+        itinerary.push({type:'hotel',summary:`Nights: ${nightsInput.value||1}, Rating: ${document.getElementById('rating').value}, Est: ${hotelPrice.textContent||'—'}`});
+      }
+      saveState();
+    }
+    window.addToItinerary = addToItinerary;
+
+    function generateTour(){
+      const days = Math.max(1, parseInt(daysInput.value||1));
+      for(let d=1;d<=days;d++){
+        itinerary.push({type:'plan',summary:`Day ${d}: Explore local attractions & try local food.`});
+      }
+      saveState();
+    }
+
+    // Save trip (export JSON)
+    document.getElementById('saveTrip').addEventListener('click',()=>{
+      const dataStr = JSON.stringify(itinerary, null, 2);
+      const blob = new Blob([dataStr], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `tourguidepro_trip_${Date.now()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clearItinerary').addEventListener('click',()=>{
+      if(confirm('Clear itinerary?')){ itinerary.length=0; saveState(); }
+    });
+
+    // init
+    estimateCabPrice(); estimateHotelPrice(); renderItinerary();
+  </script>
+</body>
+</html>
